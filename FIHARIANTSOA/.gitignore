@@ -1,0 +1,25 @@
+/build/
+# Compilés
+bin/
+target/
+build/
+*.class
+*.jar
+*.war
+
+# Eclipse
+.settings/
+.classpath
+.project
+.metadata/
+
+# Secrets
+config.properties
+.env
+*.key
+
+# Divers
+*.log
+.DS_Store
+Thumbs.db
+ConnectionBd.java
