@@ -19,7 +19,7 @@ import model.LigneCommande;
 import outils.Methode;
 
 public class CommandeDao {
-	private final ClientDao clientdao = new ClientDao();
+	
 	private final LigneCommandeDao lignecommandedao = new LigneCommandeDao();
 	private final ProduitDao produitdao = new ProduitDao();
 	
@@ -40,6 +40,23 @@ public class CommandeDao {
 		return liste;
 	}
 	
+	public ArrayList<Commande> tousCommandeSansClient() throws SQLException, ClientException, LigneCommandeException, ProduitException, TypeProduitException, CommandeException{
+		ArrayList<Commande> liste = new ArrayList<>();
+		
+		String sql = "SELECT * FROM commandes";
+		
+		try(Connection conn = ConnectionBd.getConnection();
+				PreparedStatement ps = conn.prepareStatement(sql);
+				ResultSet res = ps.executeQuery();
+				){
+			while(res.next()) {
+				liste.add(remplireCommandeSansClient(res));
+			}
+		}
+		
+		return liste;
+	}
+	
 	public ArrayList<Commande> recherche(Commande commande) throws SQLException, ClientException, LigneCommandeException, ProduitException, TypeProduitException, CommandeException{
 		ArrayList<Commande> liste = new ArrayList<>();
 		String sql = creationRequette(commande,"rechercher");
@@ -51,6 +68,23 @@ public class CommandeDao {
 			ResultSet res = ps.executeQuery();
 			while(res.next()) {
 				liste.add(remplireCommande(res));
+			}
+		}
+		
+		return liste;
+	}
+	
+	public ArrayList<Commande> rechercheSansClient(Commande commande) throws SQLException, ClientException, LigneCommandeException, ProduitException, TypeProduitException, CommandeException{
+		ArrayList<Commande> liste = new ArrayList<>();
+		String sql = creationRequette(commande,"rechercher");
+		try(Connection conn = ConnectionBd.getConnection();
+				PreparedStatement ps = conn.prepareStatement(sql);
+				
+				){
+			preparationRequette(ps, commande, "rechercher");
+			ResultSet res = ps.executeQuery();
+			while(res.next()) {
+				liste.add(remplireCommandeSansClient(res));
 			}
 		}
 		
@@ -112,6 +146,7 @@ public class CommandeDao {
 	}
 	
 	private Commande remplireCommande(ResultSet res) throws SQLException, ClientException, CommandeException, LigneCommandeException, ProduitException, TypeProduitException {
+		ClientDao clientdao = new ClientDao();
 		Client client = clientdao.trouverParId(res.getInt("id_client"));
 		Commande commande = new Commande(res.getInt("id_commande"), client, res.getString("date_commande"), res.getDouble("montant_total"), res.getString("statut"), res.getString("mode_paiement"));
 		ArrayList<LigneCommande> lignesCommande = lignecommandedao.tousLignesCommandeParCommande(res.getInt("id_commande"));
@@ -123,8 +158,21 @@ public class CommandeDao {
 		return commande;
 		
 	}
+	
+	private Commande remplireCommandeSansClient(ResultSet res) throws SQLException, ClientException, CommandeException, LigneCommandeException, ProduitException, TypeProduitException {
+		Commande commande = new Commande(res.getInt("id_commande"), res.getString("date_commande"), res.getDouble("montant_total"), res.getString("statut"), res.getString("mode_paiement"));
+		ArrayList<LigneCommande> lignesCommande = lignecommandedao.tousLignesCommandeParCommande(res.getInt("id_commande"));
+		if(res.getString("date_livraison") != null && !res.getString("date_livraison").isBlank()) commande.setDateLivraison(res.getString("date_livraison"));
+		if(!lignesCommande.isEmpty() && lignesCommande != null) commande.setLigneCommande(lignesCommande);
+		commande.setStatutPaiement(res.getString("statut_paiement"));
+		commande.setMontantPayee(res.getInt("montant_paye"));
+		
+		return commande;
+		
+	}
 		
 	public void ajouter(Commande commande) throws SQLException, LigneCommandeException, ProduitException, TypeProduitException, CommandeException, ClientException {
+		ClientDao clientdao = new ClientDao();
 		String sqlCommande = creationRequette(commande,"ajouter");
 		String sqlLigneCommande =   "INSERT INTO details_commande(id_commande, id_produit, quantite, prix_unitaire_commande) VALUES (?, ?, ?, ?)";
 		String sqlProduit = "UPDATE produits SET stock = ? WHERE id_produit = ? " ;

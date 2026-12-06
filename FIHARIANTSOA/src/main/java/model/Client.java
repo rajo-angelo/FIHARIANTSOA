@@ -1,5 +1,7 @@
 package model;
 
+import java.util.ArrayList;
+
 import exception.ClientException;
 
 public class Client {
@@ -7,6 +9,9 @@ public class Client {
 	private String nom;
 	private String telephone;
 	private String adresse;
+	private ArrayList<Commande> commandes;
+	private double montant_payee;
+	private double montants_totaux;
 	
 	public Client() {
 		
@@ -60,5 +65,46 @@ public class Client {
 	
 	public String getAdresse() {
 		return adresse;
+	}
+	
+	public void setCommandes(ArrayList<Commande> commandes) throws ClientException {
+		if(commandes == null || commandes.isEmpty()) throw new ClientException("Commande vide de client invalide !");
+		this.commandes = commandes;
+	}
+	
+	public ArrayList<Commande> getCommandes(){
+		return commandes;
+	}
+	
+	public void setMontantPaye(double montant_payee) throws ClientException {
+		if( montant_payee < 0 ) throw new ClientException("Le dete de client doit etre supperieur ou egal 0 ");
+		this.montant_payee = montant_payee;
+	}
+	
+	public double getMontantPaye() {
+		return montant_payee;
+	}
+	
+	public void setMontantsTotaux(double montant) throws ClientException {
+		if( montant < 0 ) throw new ClientException("Le montant totale de client doit etre supperieur ou egal 0 ");
+		this.montants_totaux = montant;
+	}
+	
+	public double MontantTotal() throws ClientException {
+		if(commandes == null || commandes.isEmpty()) throw new ClientException("Client n'a aucun commande !");
+		double total = 0;
+		for(Commande commande : commandes) {
+			total += commande.getMontantTotal();
+		}	
+		return Math.round(total * 100.0) / 100.0;
+	}
+	
+	public double MontantPaye() throws ClientException {
+		if(commandes == null || commandes.isEmpty()) throw new ClientException("Client n'a aucun commande !");
+		double total = 0;
+		for(Commande commande : commandes) {
+			total += commande.getMontantPayee();
+		}	
+		return Math.round(total * 100.0) / 100.0;
 	}
 }

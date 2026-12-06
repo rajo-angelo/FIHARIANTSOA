@@ -9,6 +9,7 @@
 </head>
 <body>
 	<p> <c:out value="${message}"></c:out> </p>
+	<a href="${pageContext.request.contextPath }/client/">Liste Client</a>
 	<a href="${pageContext.request.contextPath }/commande/registe">Enregistrer un commande</a>
 	<form action="${pageContext.request.contextPath}/commande/recherche" method="post">
 	<label for="filtre">Filtre</label>

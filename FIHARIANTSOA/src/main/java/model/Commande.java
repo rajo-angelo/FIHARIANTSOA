@@ -41,6 +41,25 @@ public class Commande {
 						
 	}
 	
+	public Commande(int id, String date_commande, double montant_total, String statut, String mode_paiement) throws CommandeException{
+		if(id<0) throw new CommandeException("l'ID doit etre un entier positive !");
+		this.id = id;
+		
+		if(date_commande == null || date_commande.isBlank()) throw new CommandeException("Commande n'ayant pas de date sera non validee !");
+		this.date_commande = date_commande;
+		
+		
+		if(montant_total<=0) throw new CommandeException("Montant total d'un commande n'est pas validee !");
+		this.montant_total = montant_total;
+		
+		if(statut==null || statut.isBlank()) throw new CommandeException("Commande sans statut n'est pas validee");
+		this.statut = statut;
+		
+		if(mode_paiement==null || mode_paiement.isBlank()) throw new CommandeException("Mode de paiement vide");
+		this.mode_paiement = mode_paiement;
+						
+	}
+	
 	public void setMontantPayee(double montant) throws CommandeException{
 		if(montant<0) throw new CommandeException("Montant payée invalide !");
 		this.montant_payee = montant;

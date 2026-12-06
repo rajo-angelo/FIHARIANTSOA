@@ -8,11 +8,16 @@ import java.util.ArrayList;
 
 import config.ConnectionBd;
 import exception.ClientException;
+import exception.CommandeException;
+import exception.LigneCommandeException;
+import exception.ProduitException;
+import exception.TypeProduitException;
 import model.Client;
 import model.TypeProduit;
+import model.Commande;
 
 public class ClientDao {
-
+	
 	public ArrayList<Client> tousClients() throws SQLException, ClientException{
 		ArrayList<Client> liste = new ArrayList<>();
 		
@@ -25,6 +30,31 @@ public class ClientDao {
 			
 			while(res.next()) {
 				liste.add(new Client(res.getInt("id_client"),res.getString("nom"),res.getString("telephone"),res.getString("adresse")));
+			}	
+		}
+		return liste;
+	}
+	
+	public ArrayList<Client> tousClientsAvecCommande() throws SQLException, ClientException, LigneCommandeException, ProduitException, TypeProduitException, CommandeException{
+		CommandeDao commandedao = new CommandeDao();
+		ArrayList<Client> liste = new ArrayList<>();
+		
+		String sql = "SELECT * FROM clients";
+		
+		try(Connection conn = ConnectionBd.getConnection();
+				PreparedStatement ps = conn.prepareStatement(sql);
+				){
+			ResultSet res = ps.executeQuery();
+			
+			while(res.next()) {
+				Client client = new Client(res.getInt("id_client"),res.getString("nom"),res.getString("telephone"),res.getString("adresse"));
+				Commande commande = new Commande();
+				commande.setClient(client);
+				ArrayList<Commande> commandes = commandedao.rechercheSansClient(commande);
+				if(commandes != null && !commandes.isEmpty()) {
+					client.setCommandes(commandes);
+					liste.add(client);
+				}
 			}	
 		}
 		return liste;
@@ -56,7 +86,31 @@ public class ClientDao {
 			ResultSet res = ps.executeQuery();
 			
 			while(res.next()) {
-				return new Client(res.getInt("id_client"),res.getString("nom"),res.getString("telephone"),res.getString("adresse"));
+				client = new Client(res.getInt("id_client"),res.getString("nom"),res.getString("telephone"),res.getString("adresse"));
+				return client;
+			}	
+		}
+		return null;
+	}
+	
+	public Client trouverAvecCommande(Client client) throws SQLException, ClientException, LigneCommandeException, ProduitException, TypeProduitException, CommandeException{	
+		String sql = creationRequette(client,"rechercher");
+		CommandeDao commandedao = new CommandeDao();
+		try(Connection conn = ConnectionBd.getConnection();
+				PreparedStatement ps = conn.prepareStatement(sql);
+				){
+			preparationRequette(ps,client,"rechercher");
+			ResultSet res = ps.executeQuery();
+			
+			while(res.next()) {
+				client = new Client(res.getInt("id_client"),res.getString("nom"),res.getString("telephone"),res.getString("adresse"));
+				Commande commande = new Commande();
+				commande.setClient(client);
+				ArrayList<Commande> commandes = commandedao.rechercheSansClient(commande);
+				if(commandes != null && !commandes.isEmpty()) {
+					client.setCommandes(commandes);
+					return client;
+				}
 			}	
 		}
 		return null;
@@ -64,7 +118,98 @@ public class ClientDao {
 	
 	public ArrayList<Client> rechercher(Client client) throws SQLException, ClientException{	
 		ArrayList<Client> liste = new ArrayList<>();
-		System.out.println("Le nom du client a rechercher est : " + client.getNom());
+		String sql = creationRequette(client,"rechercher");
+		
+		try(Connection conn = ConnectionBd.getConnection();
+				PreparedStatement ps = conn.prepareStatement(sql);
+				){
+			preparationRequette(ps,client,"rechercher");
+			ResultSet res = ps.executeQuery();
+			
+			while(res.next()) {
+				liste.add( new Client(res.getInt("id_client"),res.getString("nom"),res.getString("telephone"),res.getString("adresse")));
+			}	
+		}
+		return liste;
+	}
+	
+	public ArrayList<Client> rechercherAvecCommande(Client client) throws SQLException, ClientException, LigneCommandeException, ProduitException, TypeProduitException, CommandeException{	
+		CommandeDao commandedao = new CommandeDao();
+		ArrayList<Client> liste = new ArrayList<>();
+		String sql = creationRequette(client,"rechercher");
+		
+		try(Connection conn = ConnectionBd.getConnection();
+				PreparedStatement ps = conn.prepareStatement(sql);
+				){
+			preparationRequette(ps,client,"rechercher");
+			ResultSet res = ps.executeQuery();
+			
+			while(res.next()) {
+				client = new Client(res.getInt("id_client"),res.getString("nom"),res.getString("telephone"),res.getString("adresse"));
+				Commande commande = new Commande();
+				commande.setClient(client);
+				ArrayList<Commande> commandes = commandedao.rechercheSansClient(commande);
+				if(commandes != null && !commandes.isEmpty()) {
+					client.setCommandes(commandes);
+					liste.add(client);
+				}
+			}
+		}
+		return liste;
+	}
+	
+	public ArrayList<Client> rechercherAvecCommande(Client client,Commande commande) throws SQLException, ClientException, LigneCommandeException, ProduitException, TypeProduitException, CommandeException{
+		CommandeDao commandedao = new CommandeDao();
+		ArrayList<Client> liste = new ArrayList<>();
+		String sql = creationRequette(client,"rechercher");
+		
+		try(Connection conn = ConnectionBd.getConnection();
+				PreparedStatement ps = conn.prepareStatement(sql);
+				){
+			preparationRequette(ps,client,"rechercher");
+			ResultSet res = ps.executeQuery();
+			
+			while(res.next()) {
+				client = new Client(res.getInt("id_client"),res.getString("nom"),res.getString("telephone"),res.getString("adresse"));
+				commande.setClient(client);
+				ArrayList<Commande> commandes = commandedao.rechercheSansClient(commande);
+
+				if(commandes != null && !commandes.isEmpty()) {
+					client.setCommandes(commandes);
+					liste.add(client);
+				}
+			}
+		}
+		return liste;
+	}
+	
+	public ArrayList<Client> rechercherAvecCommande(Commande commande) throws SQLException, ClientException, LigneCommandeException, ProduitException, TypeProduitException, CommandeException{	
+		CommandeDao commandedao = new CommandeDao();
+		ArrayList<Client> liste = new ArrayList<>();
+		Client client = new Client();
+		String sql = creationRequette(client,"selection");
+		
+		try(Connection conn = ConnectionBd.getConnection();
+				PreparedStatement ps = conn.prepareStatement(sql);
+				){
+			preparationRequette(ps,client,"selection");
+			ResultSet res = ps.executeQuery();
+			
+			while(res.next()) {
+				client = new Client(res.getInt("id_client"),res.getString("nom"),res.getString("telephone"),res.getString("adresse"));
+				commande.setClient(client);
+				ArrayList<Commande> commandes = commandedao.rechercheSansClient(commande);
+				if(commandes != null && !commandes.isEmpty()) {
+					client.setCommandes(commandes);
+					liste.add(client);
+				}
+			}
+		}
+		return liste;
+	}
+	
+	public ArrayList<Client> rechercher(Client client,Commande commande) throws SQLException, ClientException{	
+		ArrayList<Client> liste = new ArrayList<>();
 		String sql = creationRequette(client,"rechercher");
 		
 		try(Connection conn = ConnectionBd.getConnection();
@@ -93,7 +238,7 @@ public class ClientDao {
 		}
 	}
 	
-	private void preparationRequette(PreparedStatement ps, Client client, String action) throws SQLException {
+	public void preparationRequette(PreparedStatement ps, Client client, String action) throws SQLException {
 		String assigne = "";
 		if(action=="rechercher") assigne = "%";
 		
@@ -118,16 +263,14 @@ public class ClientDao {
 			ps.setString(index, assigne + client.getAdresse() + assigne);
 			index ++ ;
 		}
-		System.out.println("Le nom du client a rechercher est (preparation): " + client.getNom());
 		
 		if(action.equals("modifier")) ps.setInt(index, client.getId());
 	}
 	
-	private String creationRequette(Client client, String action) {
+	public String creationRequette(Client client, String action) {
 		String sql = "";
 		String separation =" ";
 		String assigne = "";
-		
 		
 		if(action.equals("selection")) {
 			separation = " ,";
@@ -139,13 +282,13 @@ public class ClientDao {
 		}
 		
 		if(action.equals("rechercher")) {
-			separation = " AND";
+			separation = " AND ";
 			assigne = " LIKE ?";
 		}
 		
 		if(action.equals("modifier")) {
 			separation = " ,";
-			assigne = " = ?";
+			assigne = " = ? ";
 		}
 		
 		int index = 0;
@@ -192,7 +335,7 @@ public class ClientDao {
 			sql = "INSERT INTO clients(" + sql + " ) VALUES ("+ aremplir + ")";
 		}
 		
-		System.out.println("Le nom du client a rechercher est (creation): " + client.getNom()+ " avec requette "+ sql);
+		System.out.println("requette  client "+ sql);
 		return sql;
 	}
 }
